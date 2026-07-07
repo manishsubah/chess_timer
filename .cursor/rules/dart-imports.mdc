@@ -1,0 +1,26 @@
+---
+description: Use package imports instead of relative imports in Dart
+globs: lib/**/*.dart,test/**/*.dart
+alwaysApply: false
+---
+
+# Dart Import Style
+
+Always use **package imports** for project files. Do not use relative imports.
+
+```dart
+// Bad
+import '../../app/constants/app_constants.dart';
+import '../colors.dart';
+
+// Good
+import 'package:chess_timer/app/constants/app_constants.dart';
+import 'package:chess_timer/design_system/colors.dart';
+```
+
+Rules:
+- Use `package:chess_timer/...` for all files in this project.
+- Paths start after `lib/` — do not include `lib` in the import path.
+- Keep `dart:` and `package:` imports for SDK and third-party packages.
+- Order imports: `dart:`, then `package:` (Flutter/Dart SDK), then third-party, then `package:chess_timer/`.
+- When adding or editing files, replace any relative import with the full package path.

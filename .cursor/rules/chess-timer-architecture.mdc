@@ -1,0 +1,15 @@
+---
+description: Clean Architecture boundaries for chess_timer
+alwaysApply: true
+---
+
+# Chess Timer Architecture
+
+- UI widgets never import data layer files directly.
+- BLoC communicates only with UseCases, never repositories or datasources.
+- UseCases communicate only with repository interfaces.
+- Repositories communicate with datasources/services.
+- Register dependencies with get_it via injectable; resolve with `getIt<T>()`.
+- Keep business logic out of widgets; widgets dispatch events and render state.
+- Use immutable Equatable states with `copyWith`.
+- One responsibility per class; keep files under ~200 lines.

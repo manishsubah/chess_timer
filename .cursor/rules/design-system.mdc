@@ -1,0 +1,13 @@
+---
+description: Design system usage for chess_timer UI
+globs: lib/design_system/**,lib/features/**/presentation/**
+alwaysApply: false
+---
+
+# Design System
+
+- Use tokens from `colors.dart`, `spacing.dart`, and `typography.dart`.
+- Prefer `const` constructors where possible.
+- Reuse shared widgets from `design_system/widgets/`.
+- Avoid magic numbers in presentation; use `AppSpacing` and `AppConstants`.
+- Keep presentation widgets focused on layout and styling only.

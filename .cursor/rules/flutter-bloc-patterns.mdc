@@ -1,0 +1,22 @@
+---
+description: BLoC and state patterns for chess_timer
+globs: lib/**/*.dart
+alwaysApply: false
+---
+
+# BLoC Patterns
+
+- Extend `Equatable` for events and states.
+- Emit new immutable state objects; avoid mutating existing state.
+- Side effects (audio, vibration, timers) belong in BLoC, not widgets.
+- Cancel `Timer` instances in `close()`.
+- Use `bloc_test` for event/state transitions.
+
+```dart
+// Good
+emit(state.copyWith(session: updatedSession));
+
+// Bad
+state.session.players[0] = updatedPlayer;
+emit(state);
+```
