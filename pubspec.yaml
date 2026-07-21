@@ -26,6 +26,21 @@ dev_dependencies:
   build_runner: ^2.4.15
   bloc_test: ^10.0.0
   mocktail: ^1.0.4
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  macos:
+    generate: true
+  web:
+    generate: true
+  windows:
+    generate: true
+  image_path: assets/icon/app_icon.png
+  adaptive_icon_background: '#2A2A2A'
+  adaptive_icon_foreground: assets/icon/app_icon.png
+  remove_alpha_ios: true
 
 flutter:
   uses-material-design: true

@@ -1,11 +1,11 @@
 {
-    "name": "chess_timer",
-    "short_name": "chess_timer",
+    "name": "Chess Timer",
+    "short_name": "Chess Timer",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#2A2A2A",
+    "theme_color": "#E8836B",
+    "description": "Two-player chess clock with Fischer increment.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
