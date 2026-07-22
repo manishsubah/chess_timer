@@ -172,6 +172,49 @@ class HandleTimeoutUseCase {
   }
 }
 
+@injectable
+class RestoreGameSessionUseCase {
+  RestoreGameSessionUseCase(this._repository);
+
+  final TimerRepository _repository;
+
+  Future<GameSession> call(TimerSettings settings, {DateTime? now}) async {
+    final persisted = await _repository.getPersistedSession();
+    if (persisted == null) {
+      final initial = _repository.createInitialSession(settings);
+      _repository.saveSession(initial);
+      return initial;
+    }
+
+    if (persisted.status == GameStatus.running && persisted.turnStartedAt != null) {
+      final timestamp = now ?? DateTime.now();
+      final elapsed = timestamp.difference(persisted.turnStartedAt!).inMilliseconds;
+      final activePlayer = persisted.players[persisted.activePlayerIndex];
+      final activeRemaining = activePlayer.remainingMs - elapsed;
+
+      if (activeRemaining <= 0) {
+        final timedOut = _handleTimeout(persisted);
+        _repository.saveSession(timedOut);
+        return timedOut;
+      }
+
+      final updatedPlayers = List<Player>.from(persisted.players);
+      updatedPlayers[persisted.activePlayerIndex] =
+          activePlayer.copyWith(remainingMs: activeRemaining);
+
+      final restoredRunning = persisted.copyWith(
+        players: updatedPlayers,
+        turnStartedAt: timestamp,
+      );
+      _repository.saveSession(restoredRunning);
+      return restoredRunning;
+    }
+
+    _repository.saveSession(persisted);
+    return persisted;
+  }
+}
+
 GameSession _snapshotActivePlayer(GameSession session, DateTime now) {
   if (session.turnStartedAt == null) {
     return session;

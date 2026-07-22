@@ -24,6 +24,7 @@ class ChessTimerApp extends StatelessWidget {
         builder: (context, state) {
           return MaterialApp.router(
             title: AppStrings.appTitle,
+            debugShowCheckedModeBanner: false,
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: state.settings.themeMode,

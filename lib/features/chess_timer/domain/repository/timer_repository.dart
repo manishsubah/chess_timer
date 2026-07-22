@@ -5,6 +5,9 @@ abstract class TimerRepository {
   GameSession getSession();
   void saveSession(GameSession session);
   GameSession createInitialSession(TimerSettings settings);
+  Future<void> persistSession(GameSession session);
+  Future<GameSession?> getPersistedSession();
+  Future<void> clearPersistedSession();
 }
 
 abstract class SettingsRepository {

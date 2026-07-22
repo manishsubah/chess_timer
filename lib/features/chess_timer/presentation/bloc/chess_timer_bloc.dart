@@ -16,7 +16,8 @@ import 'package:chess_timer/features/chess_timer/presentation/bloc/chess_timer_e
 import 'package:chess_timer/features/chess_timer/presentation/bloc/chess_timer_state.dart';
 
 @injectable
-class ChessTimerBloc extends Bloc<ChessTimerEvent, ChessTimerState> {
+class ChessTimerBloc extends Bloc<ChessTimerEvent, ChessTimerState>
+    with WidgetsBindingObserver {
   ChessTimerBloc({
     required LoadSettingsUseCase loadSettingsUseCase,
     required SaveSettingsUseCase saveSettingsUseCase,
@@ -27,6 +28,7 @@ class ChessTimerBloc extends Bloc<ChessTimerEvent, ChessTimerState> {
     required SwitchPlayerUseCase switchPlayerUseCase,
     required TickTimerUseCase tickTimerUseCase,
     required GetDisplaySessionUseCase getDisplaySessionUseCase,
+    required RestoreGameSessionUseCase restoreGameSessionUseCase,
     required AudioService audioService,
     required VibrationService vibrationService,
   })  : _loadSettingsUseCase = loadSettingsUseCase,
@@ -38,6 +40,7 @@ class ChessTimerBloc extends Bloc<ChessTimerEvent, ChessTimerState> {
         _switchPlayerUseCase = switchPlayerUseCase,
         _tickTimerUseCase = tickTimerUseCase,
         _getDisplaySessionUseCase = getDisplaySessionUseCase,
+        _restoreGameSessionUseCase = restoreGameSessionUseCase,
         _audioService = audioService,
         _vibrationService = vibrationService,
         super(
@@ -46,6 +49,7 @@ class ChessTimerBloc extends Bloc<ChessTimerEvent, ChessTimerState> {
             settings: _defaultSettings(),
           ),
         ) {
+    WidgetsBinding.instance.addObserver(this);
     on<ChessTimerInitialized>(_onInitialized);
     on<ChessTimerStarted>(_onStarted);
     on<ChessTimerPaused>(_onPaused);
@@ -67,6 +71,7 @@ class ChessTimerBloc extends Bloc<ChessTimerEvent, ChessTimerState> {
   final SwitchPlayerUseCase _switchPlayerUseCase;
   final TickTimerUseCase _tickTimerUseCase;
   final GetDisplaySessionUseCase _getDisplaySessionUseCase;
+  final RestoreGameSessionUseCase _restoreGameSessionUseCase;
   final AudioService _audioService;
   final VibrationService _vibrationService;
 
@@ -89,8 +94,11 @@ class ChessTimerBloc extends Bloc<ChessTimerEvent, ChessTimerState> {
     Emitter<ChessTimerState> emit,
   ) async {
     final settings = await _loadSettingsUseCase();
-    final session = _resetGameUseCase(settings);
+    final session = await _restoreGameSessionUseCase(settings);
     emit(state.copyWith(settings: settings, session: session));
+    if (session.status == GameStatus.running) {
+      _startTicker(emit);
+    }
   }
 
   void _onStarted(ChessTimerStarted event, Emitter<ChessTimerState> emit) {
@@ -243,7 +251,16 @@ class ChessTimerBloc extends Bloc<ChessTimerEvent, ChessTimerState> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        this.state.session.status == GameStatus.running) {
+      add(const ChessTimerTick());
+    }
+  }
+
+  @override
   Future<void> close() {
+    WidgetsBinding.instance.removeObserver(this);
     _stopTicker();
     return super.close();
   }

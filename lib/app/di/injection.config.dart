@@ -13,6 +13,8 @@ import 'package:chess_timer/app/di/register_module.dart' as _i658;
 import 'package:chess_timer/core/cache/local_storage.dart' as _i276;
 import 'package:chess_timer/core/services/audio_service.dart' as _i941;
 import 'package:chess_timer/core/services/vibration_service.dart' as _i708;
+import 'package:chess_timer/features/chess_timer/data/datasource/session_local_datasource.dart'
+    as _i566;
 import 'package:chess_timer/features/chess_timer/data/datasource/settings_local_datasource.dart'
     as _i536;
 import 'package:chess_timer/features/chess_timer/data/repository/settings_repository_impl.dart'
@@ -50,7 +52,18 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.localStorage(gh<_i460.SharedPreferences>()),
     );
     gh.lazySingleton<_i941.AudioService>(() => _i941.SystemAudioService());
-    gh.lazySingleton<_i356.TimerRepository>(() => _i406.TimerRepositoryImpl());
+    gh.lazySingleton<_i566.SessionLocalDataSource>(
+      () => _i566.SessionLocalDataSource(gh<_i276.LocalStorage>()),
+    );
+    gh.lazySingleton<_i536.SettingsLocalDataSource>(
+      () => _i536.SettingsLocalDataSource(gh<_i276.LocalStorage>()),
+    );
+    gh.lazySingleton<_i356.TimerRepository>(
+      () => _i406.TimerRepositoryImpl(gh<_i566.SessionLocalDataSource>()),
+    );
+    gh.lazySingleton<_i356.SettingsRepository>(
+      () => _i574.SettingsRepositoryImpl(gh<_i536.SettingsLocalDataSource>()),
+    );
     gh.factory<_i92.StartGameUseCase>(
       () => _i92.StartGameUseCase(gh<_i356.TimerRepository>()),
     );
@@ -75,11 +88,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i92.HandleTimeoutUseCase>(
       () => _i92.HandleTimeoutUseCase(gh<_i356.TimerRepository>()),
     );
-    gh.lazySingleton<_i536.SettingsLocalDataSource>(
-      () => _i536.SettingsLocalDataSource(gh<_i276.LocalStorage>()),
-    );
-    gh.lazySingleton<_i356.SettingsRepository>(
-      () => _i574.SettingsRepositoryImpl(gh<_i536.SettingsLocalDataSource>()),
+    gh.factory<_i92.RestoreGameSessionUseCase>(
+      () => _i92.RestoreGameSessionUseCase(gh<_i356.TimerRepository>()),
     );
     gh.factory<_i437.LoadSettingsUseCase>(
       () => _i437.LoadSettingsUseCase(gh<_i356.SettingsRepository>()),
@@ -98,6 +108,7 @@ extension GetItInjectableX on _i174.GetIt {
         switchPlayerUseCase: gh<_i92.SwitchPlayerUseCase>(),
         tickTimerUseCase: gh<_i92.TickTimerUseCase>(),
         getDisplaySessionUseCase: gh<_i92.GetDisplaySessionUseCase>(),
+        restoreGameSessionUseCase: gh<_i92.RestoreGameSessionUseCase>(),
         audioService: gh<_i941.AudioService>(),
         vibrationService: gh<_i708.VibrationService>(),
       ),

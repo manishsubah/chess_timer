@@ -38,6 +38,7 @@ void main() {
   );
 
   setUpAll(() {
+    TestWidgetsFlutterBinding.ensureInitialized();
     registerFallbackValue(settings);
   });
 
@@ -53,6 +54,7 @@ void main() {
       switchPlayerUseCase: SwitchPlayerUseCase(timerRepository),
       tickTimerUseCase: TickTimerUseCase(timerRepository),
       getDisplaySessionUseCase: GetDisplaySessionUseCase(timerRepository),
+      restoreGameSessionUseCase: RestoreGameSessionUseCase(timerRepository),
       audioService: audioService,
       vibrationService: vibrationService,
     );
