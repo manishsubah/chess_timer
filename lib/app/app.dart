@@ -11,7 +11,7 @@ import 'package:chess_timer/features/chess_timer/presentation/pages/timer_page.d
 import 'package:chess_timer/app/constants/app_strings.dart';
 import 'package:chess_timer/app/di/injection.dart';
 
-class ChessTimerApp extends StatelessWidget {
+class ChessTimerApp extends StatelessWidget {//testing
   const ChessTimerApp({super.key});
 
   @override
