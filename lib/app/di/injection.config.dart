@@ -11,6 +11,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:chess_timer/app/di/register_module.dart' as _i658;
 import 'package:chess_timer/core/cache/local_storage.dart' as _i276;
+import 'package:chess_timer/core/services/ad_service.dart' as _i783;
 import 'package:chess_timer/core/services/audio_service.dart' as _i941;
 import 'package:chess_timer/core/services/vibration_service.dart' as _i708;
 import 'package:chess_timer/features/chess_timer/data/datasource/session_local_datasource.dart'
@@ -51,6 +52,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i276.LocalStorage>(
       () => registerModule.localStorage(gh<_i460.SharedPreferences>()),
     );
+    gh.lazySingleton<_i783.AdService>(() => _i783.AdServiceImpl());
     gh.lazySingleton<_i941.AudioService>(() => _i941.SystemAudioService());
     gh.lazySingleton<_i566.SessionLocalDataSource>(
       () => _i566.SessionLocalDataSource(gh<_i276.LocalStorage>()),

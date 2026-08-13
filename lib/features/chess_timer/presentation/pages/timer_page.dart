@@ -12,8 +12,31 @@ import 'package:chess_timer/features/chess_timer/presentation/bloc/chess_timer_s
 import 'package:chess_timer/features/chess_timer/presentation/widgets/control_buttons.dart';
 import 'package:chess_timer/features/chess_timer/presentation/widgets/player_timer.dart';
 
-class TimerPage extends StatelessWidget {
+import 'package:chess_timer/app/di/injection.dart';
+import 'package:chess_timer/core/services/ad_service.dart';
+
+class TimerPage extends StatefulWidget {
   const TimerPage({super.key});
+
+  @override
+  State<TimerPage> createState() => _TimerPageState();
+}
+
+class _TimerPageState extends State<TimerPage> {
+  @override
+  void initState() {
+    super.initState();
+    getIt<AdService>().loadInterstitialAd();
+  }
+
+  void _handleReset() {
+    final bloc = context.read<ChessTimerBloc>();
+    getIt<AdService>().showInterstitialAd(
+      onAdDismissed: () {
+        bloc.add(const ChessTimerReset());
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,8 +63,7 @@ class TimerPage extends StatelessWidget {
                   ControlButtons(
                     status: session.status,
                     soundEnabled: state.settings.soundEnabled,
-                    onReset: () =>
-                        context.read<ChessTimerBloc>().add(const ChessTimerReset()),
+                    onReset: _handleReset,
                     onPauseResume: () => _onPauseResume(context, session.status),
                     onSettings: () => context.push('/settings'),
                     onSoundToggle: () => context
@@ -70,8 +92,7 @@ class TimerPage extends StatelessWidget {
               if (session.status == GameStatus.finished)
                 _GameOverOverlay(
                   winnerName: session.players[session.winnerIndex ?? 1].name,
-                  onReset: () =>
-                      context.read<ChessTimerBloc>().add(const ChessTimerReset()),
+                  onReset: _handleReset,
                 ),
             ],
           ),
